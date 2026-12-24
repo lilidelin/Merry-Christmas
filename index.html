@@ -22,7 +22,8 @@
         body {
             margin: 0;
             overflow: hidden;
-            background-color: #050505; /* Deep black/charcoal */
+            background-color: #050505;
+            /* Deep black/charcoal */
             font-family: 'Cinzel', serif;
             color: var(--cream);
             user-select: none;
@@ -109,10 +110,33 @@
 
         .hint-text {
             font-size: 11px;
-            color: rgba(255, 255, 255, 0.4);
+            color: rgba(255, 255, 255, 0.55);
             letter-spacing: 2px;
             font-family: 'Cinzel', serif;
             text-transform: uppercase;
+        }
+
+        .hint-text kbd {
+            display: inline-block;
+            min-width: 18px;
+            padding: 2px 6px;
+            margin: 0 2px;
+            border: 1px solid rgba(255, 215, 0, 0.45);
+            border-bottom-width: 2px;
+            border-radius: 5px;
+            background: rgba(255, 215, 0, 0.08);
+            color: var(--gold);
+            font-family: 'Cinzel', serif;
+            font-size: 10px;
+            letter-spacing: 1px;
+            transition: all .15s ease;
+        }
+
+        .hint-text kbd.pressed {
+            background: var(--gold);
+            color: #1a1200;
+            box-shadow: 0 0 16px rgba(255, 215, 0, 0.75);
+            transform: translateY(1px);
         }
 
         input[type="file"] {
@@ -153,8 +177,13 @@
         }
 
         @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
         }
 
         /* Cursor for Hand Tracking */
@@ -210,7 +239,11 @@
                 Upload Memories
                 <input type="file" id="photo-input" accept="image/*" multiple>
             </label>
-            <div class="hint-text">Hold Pinch to View • Open Hand to Scatter • Fist to Transform</div>
+            <div class="hint-text" id="key-hint">
+                <kbd data-key="z">Z</kbd> 变形 / 返回 &nbsp;•&nbsp;
+                <kbd data-key="m">M</kbd> 散开 &nbsp;•&nbsp;
+                <kbd data-key="k">K</kbd> 聚焦照片
+            </div>
         </div>
     </div>
 
@@ -265,7 +298,7 @@
         // --- SCENE SETUP ---
         const container = document.getElementById('canvas-container');
         const scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0x000000, 0.015); 
+        scene.fog = new THREE.FogExp2(0x000000, 0.015);
         scene.add(mainGroup);
 
         const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 200);
@@ -310,12 +343,12 @@
         scene.add(spotGold);
 
         // --- ASSETS GENERATION ---
-        
+
         // Geometries
-        const geoSphere = new THREE.SphereGeometry(1, 12, 12); 
+        const geoSphere = new THREE.SphereGeometry(1, 12, 12);
         const geoDiamond = new THREE.OctahedronGeometry(1, 1);
         const geoHitPlane = new THREE.PlaneGeometry(3.5, 3.5); // Large hit area
-        
+
         // Custom 5-Pointed Star Geometry
         function createStarGeometry() {
             const shape = new THREE.Shape();
@@ -323,14 +356,14 @@
             const outerRadius = 1.5; // Slightly larger for emphasis
             const innerRadius = 0.7;
             const angleStep = Math.PI / points;
-            
-            for(let i = 0; i < points * 2; i++) {
+
+            for (let i = 0; i < points * 2; i++) {
                 const r = (i % 2 === 0) ? outerRadius : innerRadius;
                 const a = i * angleStep;
                 // Rotate -PI/2 so top point is straight up
-                const x = Math.cos(a - Math.PI/2) * r;
-                const y = Math.sin(a - Math.PI/2) * r;
-                if(i===0) shape.moveTo(x, y);
+                const x = Math.cos(a - Math.PI / 2) * r;
+                const y = Math.sin(a - Math.PI / 2) * r;
+                if (i === 0) shape.moveTo(x, y);
                 else shape.lineTo(x, y);
             }
             shape.closePath();
@@ -346,21 +379,21 @@
             return geometry;
         }
         const geoStar = createStarGeometry();
-        
+
         // Materials
-        const matGold = new THREE.MeshStandardMaterial({ 
-            color: 0xffcc00, 
-            roughness: 0.1, 
+        const matGold = new THREE.MeshStandardMaterial({
+            color: 0xffcc00,
+            roughness: 0.1,
             metalness: 0.9,
             emissive: 0xaa6600,
             emissiveIntensity: 0.2
         });
-        
-        const matRed = new THREE.MeshPhysicalMaterial({ 
-            color: 0x880000, 
-            metalness: 0.5, 
-            roughness: 0.1, 
-            clearcoat: 1.0 
+
+        const matRed = new THREE.MeshPhysicalMaterial({
+            color: 0x880000,
+            metalness: 0.5,
+            roughness: 0.1,
+            clearcoat: 1.0
         });
 
         const matLightWarm = new THREE.MeshStandardMaterial({
@@ -400,10 +433,10 @@
             const ctx = canvas.getContext('2d');
             ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, cw, ch);
             ctx.fillStyle = '#ffffff';
-            ctx.font = '900 200px "Cinzel", serif'; 
+            ctx.font = '900 200px "Cinzel", serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            
+
             // Hardcoded split for better layout control
             ctx.fillText("MERRY", cw / 2, ch * 0.3);
             ctx.fillText("CHRISTMAS", cw / 2, ch * 0.7);
@@ -416,10 +449,10 @@
                     const idx = (y * cw + x) * 4;
                     if (data[idx] > 100) {
                         // Width scale: 30 (CHRISTMAS fits nicely)
-                        const px = (x / cw - 0.5) * 30; 
+                        const px = (x / cw - 0.5) * 30;
                         // Height scale: 24 (spreads lines vertically)
                         // Offset +2 to center it vertically relative to camera
-                        const py = -(y / ch - 0.5) * 24 + 2; 
+                        const py = -(y / ch - 0.5) * 24 + 2;
                         positions.push(new THREE.Vector3(px, py, 0));
                     }
                 }
@@ -432,15 +465,15 @@
         // --- PARTICLE CREATION ---
         function createParticle(type, customTex = null) {
             let mesh;
-            
+
             if (type === 'STAR') {
                 mesh = new THREE.Mesh(geoStar, matStar);
                 mesh.scale.setScalar(1.2); // Smaller, more proportional star
             } else if (type === 'PHOTO') {
                 const group = new THREE.Group();
                 const tex = customTex || createDefaultPhoto();
-                const matPhoto = new THREE.MeshStandardMaterial({ 
-                    map: tex, 
+                const matPhoto = new THREE.MeshStandardMaterial({
+                    map: tex,
                     side: THREE.DoubleSide,
                     roughness: 0.6,
                     metalness: 0.1
@@ -448,7 +481,7 @@
                 const photoMesh = new THREE.Mesh(geoPhotoPlane, matPhoto);
                 photoMesh.position.z = 0.03;
                 const frameMesh = new THREE.Mesh(geoFrame, matPhotoFrame);
-                
+
                 // Add Invisible Hit Box
                 const hitMesh = new THREE.Mesh(geoHitPlane, matHitBox);
                 hitMesh.position.z = 0.05; // Slightly in front
@@ -463,7 +496,7 @@
                 photos.push(mesh);
             } else if (type === 'LIGHT') {
                 mesh = new THREE.Mesh(geoSphere, matLightWarm);
-                mesh.scale.setScalar(0.08 + Math.random() * 0.05); 
+                mesh.scale.setScalar(0.08 + Math.random() * 0.05);
             } else if (type === 'ORNAMENT_GOLD') {
                 mesh = new THREE.Mesh(geoDiamond, matGold);
                 mesh.scale.setScalar(0.25);
@@ -474,37 +507,37 @@
 
             // Tree Position - Spiral Logic
             const i = particles.length;
-            const t = i / CONFIG.particleCount; 
-            
+            const t = i / CONFIG.particleCount;
+
             const angle = t * 70 * Math.PI; // Tighter spiral with more particles
             const y = (t * CONFIG.treeHeight) - (CONFIG.treeHeight / 2);
-            const radius = CONFIG.treeMaxRadius * (1 - t); 
-            
+            const radius = CONFIG.treeMaxRadius * (1 - t);
+
             let treePos = new THREE.Vector3(
                 Math.cos(angle) * radius,
                 y,
                 Math.sin(angle) * radius
             );
-            
+
             if (type !== 'STAR') {
                 treePos.x += (Math.random() - 0.5) * 1.5;
                 treePos.z += (Math.random() - 0.5) * 1.5;
             } else {
-                treePos.set(0, CONFIG.treeHeight/2 + 0.5, 0);
+                treePos.set(0, CONFIG.treeHeight / 2 + 0.5, 0);
             }
 
             let treeRot = new THREE.Euler(
-                Math.random() * Math.PI, 
-                Math.random() * Math.PI, 
+                Math.random() * Math.PI,
+                Math.random() * Math.PI,
                 Math.random() * Math.PI
             );
 
             if (type === 'PHOTO') {
-                const pT = Math.random() * 0.7; 
-                const pY = (pT * CONFIG.treeHeight) - (CONFIG.treeHeight/2);
-                const pRad = CONFIG.treeMaxRadius * (1 - pT) + 1.0; 
+                const pT = Math.random() * 0.7;
+                const pY = (pT * CONFIG.treeHeight) - (CONFIG.treeHeight / 2);
+                const pRad = CONFIG.treeMaxRadius * (1 - pT) + 1.0;
                 const pAngle = Math.random() * Math.PI * 2;
-                
+
                 treePos.set(
                     Math.cos(pAngle) * pRad,
                     pY,
@@ -532,11 +565,11 @@
 
             mesh.position.copy(treePos);
             mesh.rotation.copy(treeRot);
-            
+
             mesh.userData = {
                 type: type,
                 treePos: treePos,
-                treeRot: treeRot, 
+                treeRot: treeRot,
                 textPos: textPos,
                 scatterPos: scatterPos,
                 baseScale: mesh.scale.clone(),
@@ -564,19 +597,19 @@
                 textureLoader.load(`./images/${i}.png`, (tex) => {
                     tex.colorSpace = THREE.SRGBColorSpace;
                     addPhotoToScene(tex);
-                }, undefined, () => {});
+                }, undefined, () => { });
             }
-            
+
             // 3. Fill the rest
-            const remaining = CONFIG.particleCount - particles.length; 
+            const remaining = CONFIG.particleCount - particles.length;
             for (let i = 0; i < remaining; i++) {
                 const r = Math.random();
                 if (r < 0.6) {
-                    createParticle('LIGHT'); 
+                    createParticle('LIGHT');
                 } else if (r < 0.9) {
-                    createParticle('ORNAMENT_GOLD'); 
+                    createParticle('ORNAMENT_GOLD');
                 } else {
-                    createParticle('ORNAMENT_RED'); 
+                    createParticle('ORNAMENT_RED');
                 }
             }
         }
@@ -604,19 +637,19 @@
             const geo = new THREE.BufferGeometry();
             const pos = [];
             const vels = [];
-            
-            for(let i=0; i<CONFIG.snowCount; i++) {
+
+            for (let i = 0; i < CONFIG.snowCount; i++) {
                 pos.push(
                     (Math.random() - 0.5) * 100,
                     (Math.random() - 0.5) * 80 + 20,
                     (Math.random() - 0.5) * 100
                 );
-                vels.push((Math.random() * 0.1) + 0.02); 
+                vels.push((Math.random() * 0.1) + 0.02);
             }
-            
+
             geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
             geo.userData = { vels: vels };
-            
+
             const mat = new THREE.PointsMaterial({
                 color: 0xffffff,
                 size: 0.15,
@@ -625,7 +658,7 @@
                 blending: THREE.AdditiveBlending,
                 depthWrite: false
             });
-            
+
             const system = new THREE.Points(geo, mat);
             scene.add(system);
             snowParticles.push(system);
@@ -705,7 +738,7 @@
                 cursor.style.opacity = 0;
                 return;
             }
-            const L = results.landmarks[0]; 
+            const L = results.landmarks[0];
             cursor.style.opacity = 1;
 
             // Cursor Update
@@ -717,7 +750,7 @@
             STATE.cursorPos.y = -(cursorY / window.innerHeight) * 2 + 1;
 
             // Interaction Mapping (Rotation)
-            STATE.handRotation.y = (L[9].x - 0.5) * 4.0; 
+            STATE.handRotation.y = (L[9].x - 0.5) * 4.0;
             STATE.handRotation.x = (L[9].y - 0.5) * 1.5;
 
             // Gesture Recognition
@@ -730,14 +763,14 @@
             const now = Date.now();
 
             // Priority 1: Check FIST first (Transform / Return)
-            if (avgTipDist < 0.25) { 
+            if (avgTipDist < 0.25) {
                 if (!STATE.isFistHeld) {
                     const isReturnAction = (STATE.mode === 'FOCUS' || STATE.mode === 'SCATTER');
                     const dynamicCooldown = isReturnAction ? 200 : 1000;
 
                     if (now - STATE.lastGestureTime > dynamicCooldown) {
                         if (isReturnAction) {
-                             STATE.mode = STATE.savedMode || 'TREE';
+                            STATE.mode = STATE.savedMode || 'TREE';
                         } else {
                             STATE.mode = STATE.mode === 'TREE' ? 'TEXT' : 'TREE';
                             STATE.savedMode = STATE.mode;
@@ -746,25 +779,25 @@
                     }
                     STATE.isFistHeld = true;
                 }
-            } 
+            }
             // Priority 2: Check PINCH (Hold to View)
             else {
                 STATE.isFistHeld = false;
 
-                if (pinchDist < 0.05) { 
+                if (pinchDist < 0.05) {
                     if (STATE.mode !== 'FOCUS' && now - STATE.lastGestureTime > 500) {
-                         findClosestPhoto();
+                        findClosestPhoto();
                     }
-                } 
+                }
                 // Priority 3: Fallback / Open Hand / Release Pinch
-                else { 
+                else {
                     if (STATE.mode === 'FOCUS') {
                         STATE.mode = 'SCATTER';
-                    } 
-                    else if (avgTipDist > 0.4) { 
+                    }
+                    else if (avgTipDist > 0.4) {
                         if (STATE.mode !== 'SCATTER' && now - STATE.lastGestureTime > 1000) {
                             if (STATE.mode === 'TREE' || STATE.mode === 'TEXT') {
-                                 STATE.savedMode = STATE.mode;
+                                STATE.savedMode = STATE.mode;
                             }
                             STATE.mode = 'SCATTER';
                             STATE.lastGestureTime = now;
@@ -788,7 +821,7 @@
             if (intersects.length > 0) {
                 STATE.focusTarget = intersects[0].object.parent;
                 if (STATE.mode === 'TREE' || STATE.mode === 'TEXT') {
-                     STATE.savedMode = STATE.mode;
+                    STATE.savedMode = STATE.mode;
                 }
                 STATE.mode = 'FOCUS';
                 STATE.lastGestureTime = Date.now();
@@ -809,20 +842,20 @@
                 mainGroup.rotation.y += (0 - mainGroup.rotation.y) * 0.05;
                 mainGroup.rotation.x += (0 - mainGroup.rotation.x) * 0.05;
             }
-            
+
             mainGroup.updateMatrixWorld();
 
             const focusTarget = STATE.focusTarget;
 
             particles.forEach((p, i) => {
                 let targetPos = new THREE.Vector3();
-                let targetRot = new THREE.Euler(0,0,0);
+                let targetRot = new THREE.Euler(0, 0, 0);
                 let targetScale = p.userData.baseScale.clone();
 
                 // Twinkle effect for Lights
                 if (p.userData.type === 'LIGHT') {
-                     const blink = Math.sin(STATE.time * 2.0 + p.userData.blinkOffset) * 0.5 + 0.5;
-                     p.material.emissiveIntensity = 1.0 + blink * 2.0;
+                    const blink = Math.sin(STATE.time * 2.0 + p.userData.blinkOffset) * 0.5 + 0.5;
+                    p.material.emissiveIntensity = 1.0 + blink * 2.0;
                 }
 
                 if (STATE.mode === 'FOCUS' && p === focusTarget) {
@@ -835,8 +868,8 @@
                     targetScale.setScalar(4.5);
                 } else {
                     if (STATE.mode === 'TREE' || (STATE.mode === 'FOCUS' && p !== focusTarget)) {
-                         targetPos.copy(p.userData.treePos);
-                         targetRot.copy(p.userData.treeRot); 
+                        targetPos.copy(p.userData.treePos);
+                        targetRot.copy(p.userData.treeRot);
                     } else if (STATE.mode === 'TEXT') {
                         targetPos.copy(p.userData.textPos);
                         targetRot.set(0, 0, 0); // Face front
@@ -858,16 +891,16 @@
                     p.rotation.z += (targetRot.z - p.rotation.z) * 0.1;
                 }
             });
-            
+
             // Snow Animation
-             if (snowParticles.length > 0) {
+            if (snowParticles.length > 0) {
                 const positions = snowParticles[0].geometry.attributes.position.array;
                 const vels = snowParticles[0].geometry.userData.vels;
-                
-                for(let i=0; i<CONFIG.snowCount; i++) {
-                    positions[i*3 + 1] -= vels[i];
-                    if (positions[i*3 + 1] < -20) positions[i*3 + 1] = 60;
-                    positions[i*3] += Math.sin(STATE.time + i) * 0.01;
+
+                for (let i = 0; i < CONFIG.snowCount; i++) {
+                    positions[i * 3 + 1] -= vels[i];
+                    if (positions[i * 3 + 1] < -20) positions[i * 3 + 1] = 60;
+                    positions[i * 3] += Math.sin(STATE.time + i) * 0.01;
                 }
                 snowParticles[0].geometry.attributes.position.needsUpdate = true;
             }
@@ -883,7 +916,133 @@
             composer.setSize(window.innerWidth, window.innerHeight);
         });
 
-        initVision();
+        // ============================================================
+        // 键盘控制（替代摄像头手势）
+        //   Z = 握拳 FIST：TREE/TEXT 变形切换；SCATTER/FOCUS 时返回
+        //   M = 张手 OPEN HAND：散开成粒子星河
+        //   K = 捏合 PINCH：聚焦照片（多张时循环切换下一张）
+        // 想改键：修改下面 KEY_ACTIONS 里的按键名即可。
+        // ============================================================
+        let kbdPhotoIndex = 0;
+        let hintTimer = null;
+
+        function flashHint(msg) {
+            const h = document.getElementById('key-hint');
+            if (!h) return;
+            if (!h.dataset.origin) h.dataset.origin = h.innerHTML;
+            h.textContent = msg;
+            clearTimeout(hintTimer);
+            hintTimer = setTimeout(() => { h.innerHTML = h.dataset.origin; }, 2200);
+        }
+
+        // 对应原 processGestures() 中的 FIST 分支
+        function actionFist() {
+            const now = Date.now();
+            const isReturn = (STATE.mode === 'FOCUS' || STATE.mode === 'SCATTER');
+            const cooldown = isReturn ? 200 : 700;
+            if (now - STATE.lastGestureTime < cooldown) return;
+
+            if (isReturn) {
+                STATE.mode = STATE.savedMode || 'TREE';
+            } else {
+                STATE.mode = (STATE.mode === 'TREE') ? 'TEXT' : 'TREE';
+                STATE.savedMode = STATE.mode;
+            }
+            STATE.lastGestureTime = now;
+        }
+
+        // 对应原 processGestures() 中的 OPEN HAND 分支
+        function actionScatter() {
+            const now = Date.now();
+            if (now - STATE.lastGestureTime < 450) return;
+
+            if (STATE.mode === 'FOCUS') {
+                STATE.mode = 'SCATTER';
+                STATE.lastGestureTime = now;
+            } else if (STATE.mode !== 'SCATTER') {
+                if (STATE.mode === 'TREE' || STATE.mode === 'TEXT') STATE.savedMode = STATE.mode;
+                STATE.mode = 'SCATTER';
+                STATE.lastGestureTime = now;
+            }
+        }
+
+        // 对应原 PINCH 分支；键盘没有手势光标，改为循环选择照片
+        function focusNextPhoto() {
+            if (!photos.length) {
+                flashHint('先点击 Upload Memories 上传照片，再按 K 聚焦');
+                return;
+            }
+            const now = Date.now();
+            if (now - STATE.lastGestureTime < 450) return;
+
+            if (STATE.mode !== 'FOCUS') {
+                if (STATE.mode === 'TREE' || STATE.mode === 'TEXT') STATE.savedMode = STATE.mode;
+                kbdPhotoIndex = 0;
+            } else {
+                kbdPhotoIndex = (kbdPhotoIndex + 1) % photos.length;
+            }
+
+            STATE.focusTarget = photos[kbdPhotoIndex];
+            STATE.mode = 'FOCUS';
+            STATE.lastGestureTime = now;
+        }
+
+        const KEY_ACTIONS = { z: actionFist, m: actionScatter, k: focusNextPhoto };
+
+        window.addEventListener('keydown', (e) => {
+            if (e.repeat) return; // 按住不连发，避免状态来回跳
+            const key = e.key.toLowerCase();
+            if (!KEY_ACTIONS[key]) return;
+            e.preventDefault();
+            KEY_ACTIONS[key]();
+
+            const cap = document.querySelector(`kbd[data-key="${key}"]`);
+            if (cap) {
+                cap.classList.add('pressed');
+                setTimeout(() => cap.classList.remove('pressed'), 180);
+            }
+        });
+
+        // 无摄像头时的视角：鼠标/触摸拖动旋转，滚轮缩放
+        (function setupPointerView() {
+            const el = renderer.domElement;
+            let dragging = false, px = 0, py = 0;
+            el.style.touchAction = 'none';
+
+            el.addEventListener('pointerdown', (e) => {
+                dragging = true;
+                px = e.clientX; py = e.clientY;
+                el.setPointerCapture(e.pointerId);
+            });
+            el.addEventListener('pointermove', (e) => {
+                if (!dragging) return;
+                const dx = e.clientX - px, dy = e.clientY - py;
+                px = e.clientX; py = e.clientY;
+                STATE.handRotation.y += dx * 0.005;
+                STATE.handRotation.x = Math.max(-0.8, Math.min(0.8, STATE.handRotation.x + dy * 0.003));
+            });
+            const endDrag = () => { dragging = false; };
+            el.addEventListener('pointerup', endDrag);
+            el.addEventListener('pointercancel', endDrag);
+
+            el.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                camera.position.z = Math.max(30, Math.min(80, camera.position.z + e.deltaY * 0.02));
+            }, { passive: false });
+        })();
+
+        // 键盘版不依赖摄像头，直接关闭加载遮罩
+        function dismissLoader() {
+            const loader = document.getElementById('loader');
+            if (!loader) return;
+            loader.style.transition = 'opacity .8s ease';
+            loader.style.opacity = '0';
+            setTimeout(() => loader.remove(), 900);
+        }
+
+        // 如需恢复摄像头手势，把下一行改回 initVision(); 即可（键盘控制仍然有效）
+        // initVision();
+        dismissLoader();
         animate();
 
     </script>
